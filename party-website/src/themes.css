@@ -1,0 +1,16 @@
+:root {
+  --background-color-light: #fff;
+  --text-color-light: #212529;
+  --background-color-dark: #212529;
+  --text-color-dark: #fff;
+}
+
+body {
+  background-color: var(--background-color-light);
+  color: var(--text-color-light);
+}
+
+body.dark {
+  background-color: var(--background-color-dark);
+  color: var(--text-color-dark);
+}
