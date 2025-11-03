@@ -8,20 +8,38 @@ interface Event {
   description: string;
   price: number;
   image: string;
+  category: string;
 }
 
 interface ContentProps {
   selectedDate: Date | null;
+  searchQuery: string;
+  selectedCategory: string | null;
 }
 
-const Content: React.FC<ContentProps> = ({ selectedDate }) => {
+const Content: React.FC<ContentProps> = ({ selectedDate, searchQuery, selectedCategory }) => {
   const [events, setEvents] = useState<Event[]>([]);
 
   useEffect(() => {
-    fetch('http://localhost:3001/events')
+    let url = 'http://localhost:3001/events';
+    const params = new URLSearchParams();
+
+    if (searchQuery) {
+      params.append('q', searchQuery);
+    }
+
+    if (selectedCategory) {
+      params.append('category', selectedCategory);
+    }
+
+    if (params.toString()) {
+      url += `?${params.toString()}`;
+    }
+
+    fetch(url)
       .then(response => response.json())
       .then(data => setEvents(data));
-  }, []);
+  }, [searchQuery, selectedCategory]);
 
   const filteredEvents = selectedDate
     ? events.filter(event => {
@@ -45,6 +63,7 @@ const Content: React.FC<ContentProps> = ({ selectedDate }) => {
                   <li><strong>Date:</strong> {new Date(event.date).toLocaleDateString()}</li>
                   <li><strong>Location:</strong> {event.location}</li>
                   <li><strong>Price:</strong> ${event.price}</li>
+                  <li><strong>Category:</strong> {event.category}</li>
                 </ul>
                 <a href="#" className="btn btn-primary">
                   Buy Tickets
@@ -53,7 +72,7 @@ const Content: React.FC<ContentProps> = ({ selectedDate }) => {
             </div>
           ))
         ) : (
-          <p>No events found for the selected date.</p>
+          <p>No events found.</p>
         )}
       </div>
     </div>

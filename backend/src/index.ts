@@ -12,6 +12,7 @@ interface Event {
   description: string;
   price: number;
   image: string;
+  category: string;
 }
 
 const events: Event[] = [
@@ -22,7 +23,8 @@ const events: Event[] = [
     location: 'Playa de las Teresitas',
     description: 'The biggest beach party of the year!',
     price: 25,
-    image: 'https://picsum.photos/seed/picsum/400/300'
+    image: 'https://picsum.photos/seed/picsum/400/300',
+    category: 'Parties'
   },
   {
     id: 2,
@@ -31,7 +33,8 @@ const events: Event[] = [
     location: 'Auditorio de Tenerife',
     description: 'Celebrate the new year in style.',
     price: 150,
-    image: 'https://picsum.photos/seed/picsum/400/300'
+    image: 'https://picsum.photos/seed/picsum/400/300',
+    category: 'Parties'
   },
   {
     id: 3,
@@ -40,7 +43,8 @@ const events: Event[] = [
     location: 'Parque Marítimo César Manrique',
     description: 'Three days of non-stop music.',
     price: 75,
-    image: 'https://picsum.photos/seed/picsum/400/300'
+    image: 'https://picsum.photos/seed/picsum/400/300',
+    category: 'Festivals'
   },
   {
     id: 4,
@@ -49,7 +53,8 @@ const events: Event[] = [
     location: 'Santa Cruz de Tenerife',
     description: 'One of the biggest carnivals in the world!',
     price: 50,
-    image: 'https://picsum.photos/seed/carnival/400/300'
+    image: 'https://picsum.photos/seed/carnival/400/300',
+    category: 'Festivals'
   },
   {
     id: 5,
@@ -58,7 +63,8 @@ const events: Event[] = [
     location: 'Puerto de la Cruz',
     description: 'Independent music and culture festival.',
     price: 40,
-    image: 'https://picsum.photos/seed/phe/400/300'
+    image: 'https://picsum.photos/seed/phe/400/300',
+    category: 'Festivals'
   },
   {
     id: 6,
@@ -67,12 +73,34 @@ const events: Event[] = [
     location: 'Puerto de la Cruz',
     description: 'Traditional festival celebrating the new wine season.',
     price: 10,
-    image: 'https://picsum.photos/seed/sanandres/400/300'
+    image: 'https://picsum.photos/seed/sanandres/400/300',
+    category: 'Festivals'
   }
 ];
 
+const categories = ['Festivals', 'Parties', 'Movies', 'Concerts', 'Sports'];
+
+app.get('/api/categories', (req: Request, res: Response) => {
+  res.json(categories);
+});
+
 app.get('/api/events', (req: Request, res: Response) => {
-  res.json(events);
+  let filteredEvents = events;
+
+  const { category, search } = req.query;
+
+  if (category) {
+    filteredEvents = filteredEvents.filter(event => event.category === category);
+  }
+
+  if (search) {
+    filteredEvents = filteredEvents.filter(event =>
+      event.name.toLowerCase().includes((search as string).toLowerCase()) ||
+      event.description.toLowerCase().includes((search as string).toLowerCase())
+    );
+  }
+
+  res.json(filteredEvents);
 });
 
 app.listen(port, () => {
